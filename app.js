@@ -125,6 +125,7 @@
     globalConfettiCanvas: document.getElementById('global-confetti-canvas'),
     confettiCanvas: document.getElementById('confetti-canvas'),
     sceneOpening: document.getElementById('scene-opening'),
+    openingBg: document.getElementById('opening-bg'),
     sceneGame: document.getElementById('scene-game'),
     sceneBlessing: document.getElementById('scene-blessing'),
     modalSave: document.getElementById('modal-save'),
@@ -141,7 +142,9 @@
     btnCloseEggs: document.getElementById('btn-close-eggs'),
     mapViewport: document.getElementById('map-viewport'),
     mapStage: document.getElementById('map-stage'),
+    squareLqip: document.getElementById('square-lqip'),
     squareImage: document.getElementById('square-image'),
+    squareLoading: document.getElementById('square-loading'),
     hintRing: document.getElementById('hint-ring'),
     foundSpotlight: document.getElementById('found-spotlight'),
     tapLayer: document.getElementById('tap-layer'),
@@ -182,6 +185,8 @@
     stardustOpen: false,
     stardustPausedAt: 0,
     treeThemeIdx: 0,
+    squarePreloadStarted: false,
+    squareReady: false,
     // Viewport transform
     baseWidth: 0,
     baseHeight: 0,
@@ -881,6 +886,56 @@
     }
   }
 
+  function preloadImagesProgressively() {
+    // Stage 1: Reveal opening background smoothly as soon as it's decoded
+    const openImg = new Image();
+    const markOpenReady = () => {
+      el.openingBg.classList.add('opening-bg--loaded');
+      // Stage 2: Start silent background preload of square-scene only AFTER opening is ready
+      startSquarePreload();
+    };
+    openImg.onload = () => {
+      if (typeof openImg.decode === 'function') {
+        openImg.decode().catch(() => {}).finally(markOpenReady);
+      } else {
+        markOpenReady();
+      }
+    };
+    openImg.onerror = markOpenReady;
+    openImg.src = './assets/opening-scene.jpg?v=8';
+
+    // Safety fallback: ensure square preload starts within 1.2s even on slow networks
+    window.setTimeout(startSquarePreload, 1200);
+  }
+
+  function startSquarePreload() {
+    if (state.squarePreloadStarted) return;
+    state.squarePreloadStarted = true;
+    const targetSrc = el.squareImage.dataset.src;
+    if (!targetSrc) return;
+
+    const finishSquare = () => {
+      state.squareReady = true;
+      el.squareImage.classList.add('square-image--loaded');
+      if (el.squareLqip) el.squareLqip.classList.add('square-lqip--hidden');
+      if (el.squareLoading) el.squareLoading.hidden = true;
+    };
+
+    el.squareImage.addEventListener('load', () => {
+      if (typeof el.squareImage.decode === 'function') {
+        el.squareImage.decode().catch(() => {}).finally(finishSquare);
+      } else {
+        finishSquare();
+      }
+    }, { once: true });
+
+    el.squareImage.addEventListener('error', finishSquare, { once: true });
+    el.squareImage.src = targetSrc;
+    if (el.squareImage.complete && el.squareImage.naturalWidth > 0) {
+      finishSquare();
+    }
+  }
+
   function openStardustTree() {
     if (state.stardustOpen) return;
     state.stardustOpen = true;
@@ -893,7 +948,8 @@
     audio.setMode('tree');
     audio.syncUI();
 
-    el.stardustFrame.src = './stardust-tree.html?v=7';
+    el.stardustFrame.classList.remove('stardust-frame--ready');
+    el.stardustFrame.src = './stardust-tree.html?v=8';
     el.modalStardust.hidden = false;
   }
 
@@ -906,6 +962,7 @@
     }
     state.stardustPausedAt = 0;
     el.modalStardust.hidden = true;
+    el.stardustFrame.classList.remove('stardust-frame--ready');
     el.stardustFrame.src = 'about:blank';
     audio.setMode('square');
     audio.syncUI();
@@ -1100,7 +1157,7 @@
     if (img && img.complete && img.naturalWidth > 0) {
       ctx.save();
       const artH = 620;
-      ctx.drawImage(img, 0, 140, img.naturalWidth, img.naturalHeight * 0.62, 0, 0, W, artH);
+      ctx.drawImage(img, 0, Math.round(img.naturalHeight * 0.08), img.naturalWidth, img.naturalHeight * 0.62, 0, 0, W, artH);
       const fadeGrad = ctx.createLinearGradient(0, artH - 220, 0, artH);
       fadeGrad.addColorStop(0, 'rgba(13, 24, 46, 0)');
       fadeGrad.addColorStop(1, '#111f3b');
@@ -1229,6 +1286,10 @@
   el.btnStart.addEventListener('click', () => {
     audio.startBGM();
     audio.playHint();
+    startSquarePreload();
+    if (!state.squareReady && el.squareLoading) {
+      el.squareLoading.hidden = false;
+    }
 
     el.sceneOpening.classList.remove('scene--active');
     el.sceneGame.hidden = false;
@@ -1323,6 +1384,7 @@
 
   el.stardustFrame.addEventListener('load', () => {
     if (state.stardustOpen) {
+      el.stardustFrame.classList.add('stardust-frame--ready');
       const theme = TREE_THEMES[state.treeThemeIdx];
       postToStardust({ type: 'set-theme', theme: theme.id });
     }
@@ -1343,4 +1405,5 @@
   // Boot
   initSnow();
   bindViewportEvents();
+  preloadImagesProgressively();
 })();

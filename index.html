@@ -16,7 +16,8 @@
   <meta property="og:title" content="🎄 圣诞老人失踪了 · 一张可以玩的圣诞贺卡" />
   <meta property="og:description" content="帮我在雪夜广场找到圣诞老人，解锁小范的专属圣诞祝福 ✨" />
   <meta property="og:image" content="./assets/opening-scene.jpg" />
-  <link rel="stylesheet" href="./style.css?v=7" />
+  <link rel="preload" as="image" href="./assets/opening-scene.jpg?v=8" fetchpriority="high" />
+  <link rel="stylesheet" href="./style.css?v=8" />
 </head>
 <body>
   <!-- Global Ambient Snowfall Canvas -->
@@ -26,7 +27,8 @@
 
   <!-- ================= SCENE 1: CINEMATIC OPENING ================= -->
   <main id="scene-opening" class="scene scene--active" aria-label="开场剧情">
-    <div class="opening-bg" role="img" aria-label="雪夜中圣诞老人的空雪橇与暖灯"></div>
+    <div class="opening-bg-lqip" aria-hidden="true"></div>
+    <div class="opening-bg" id="opening-bg" role="img" aria-label="雪夜中圣诞老人的空雪橇与暖灯"></div>
     <div class="opening-vignette"></div>
 
     <div class="opening-content">
@@ -82,10 +84,12 @@
     <!-- Interactive Pan & Zoom Viewport -->
     <div id="map-viewport" class="map-viewport">
       <div id="map-stage" class="map-stage">
+        <div class="square-lqip" id="square-lqip" aria-hidden="true"></div>
         <img
           id="square-image"
-          src="./assets/square-scene.jpg?v=4"
+          data-src="./assets/square-scene.jpg?v=8"
           alt="热闹的雪夜圣诞集市广场，里面藏着一位圣诞老人和许多可爱角色"
+          decoding="async"
           draggable="false"
         />
         <!-- Dynamic visual overlays positioned in % of the image -->
@@ -93,6 +97,9 @@
         <div id="found-spotlight" class="found-spotlight" hidden></div>
         <div id="tap-layer" class="tap-layer" aria-hidden="true"></div>
       </div>
+
+      <!-- Smooth loading pill if user enters before preload finishes -->
+      <div id="square-loading" class="square-loading" hidden>✨ 正在铺开高清雪夜广场…</div>
 
       <!-- Speech Bubble for Easter Eggs & Feedback -->
       <div id="toast-bubble" class="toast-bubble" role="status" aria-live="polite" hidden></div>
@@ -195,6 +202,6 @@
     </div>
   </section>
 
-  <script src="./app.js?v=7"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>

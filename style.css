@@ -81,13 +81,28 @@ body {
   overflow: hidden;
 }
 
+.opening-bg-lqip {
+  position: absolute;
+  inset: -6%;
+  background: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAA8KCw0LCQ8NDA0REA8RFiUYFhQUFi0gIhslNS84NzQvNDM7QlVIOz9QPzM0SmRLUFdaX2BfOUdob2dcblVdX1v/2wBDARARERYTFisYGCtbPTQ9W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1v/wAARCAAoAB4DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDkFtJPLMjDCDjnvUZQgjAPPTiurexsIWcxuJVHKLuzj8uorLu7dwRlQV52+3tW6absZNNK5Qhtt+P4fViOBSrblXO5x+FWrewluHIUjI5wTjNallpNswK3jyoSNwjjHIHbn/PWqbSErsYqzDUCYNmZcYJ+XsDVnyneNo5eJCx+QDOSMc1ow6fAxWKeUvIn3CgAP9ahm1W0sLxo0si6r/y0RvmH1B5H4VxtcsrnSvejYolXjP7tCHQE+nA9atXGoXauiqzCVkDHZtRQvp3NUtU1IXCbis0bjjawwOa1bDTH+xwzHHnyJlvNTcADzjH5UKTm9AcVBamgJUtpiVhAJ6msvUNMlvmjZAG2jYCVCkL2574oordxRgpMSHw+If3lxdBmCkYILZ/OtKCTyThHabjkuT+lFFEEhybP/9k=") center center / cover no-repeat;
+  filter: blur(18px) brightness(0.86);
+  transform: scale(1.06);
+  z-index: 0;
+}
+
 .opening-bg {
   position: absolute;
   inset: -4%;
-  background: url("./assets/opening-scene.jpg?v=2") center center / cover no-repeat;
+  background: url("./assets/opening-scene.jpg?v=8") center center / cover no-repeat;
   animation: kenBurns 18s ease-in-out infinite alternate;
   filter: brightness(0.88) saturate(1.06);
+  opacity: 0;
+  transition: opacity 0.55s ease;
   z-index: 1;
+}
+
+.opening-bg--loaded {
+  opacity: 1;
 }
 
 @keyframes kenBurns {
@@ -366,7 +381,22 @@ body {
   transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.square-lqip {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAA8KCw0LCQ8NDA0REA8RFiUYFhQUFi0gIhslNS84NzQvNDM7QlVIOz9QPzM0SmRLUFdaX2BfOUdob2dcblVdX1v/2wBDARARERYTFisYGCtbPTQ9W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1v/wAARCAAoAB4DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDAj0wSHJZwCODsPNPGkkY4J9sVvt5eVXlXY4K4zg49aaWYZEoCNjGM5P1ArR1rMhU7mN/Zjbfu8+mKQaW3DEuc9MJWrbv8xB3AHOwtyfxqZHML4lVVwuAQ23P40e21sw9lpdC3I+x2IaKGUMQMeZ8r+/8An0qraeQ8imVGSUcqXwx/+tWnBDLMGW4kJDcDYcADv06VQv4JIkCWTCJ+uZV5P0P+OKwujWzJvIm+2yPLGRGRjcSD2qNZYI5H3ylRnC5GM/nVZZJ/MCM5JU4Yl+R61PcSpNcvF5SL5eN8j5+8e3ftSjFxYNpo247eJY5FCKM/ewuMg+v41BItnblonlbewG0SHK4BHy/SiitnFGSkyCUQ2wdm8sR4BYKnJ5x+nHueaS4u7OWRJDax7gu35Tlcf40UUWUZWQ7trU//2Q==") center center / cover no-repeat;
+  filter: blur(16px);
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.square-lqip--hidden {
+  opacity: 0;
+}
+
 #square-image {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -374,6 +404,31 @@ body {
   pointer-events: none;
   border-radius: 4px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+#square-image.square-image--loaded {
+  opacity: 1;
+}
+
+.square-loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 46;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(11, 21, 40, 0.84);
+  border: 1px solid rgba(255, 224, 150, 0.45);
+  color: var(--gold-light);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
 }
 
 /* Hint Halo Ring */
@@ -796,6 +851,12 @@ body {
   border: none;
   display: block;
   z-index: 2;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.stardust-frame--ready {
+  opacity: 1;
 }
 
 .stardust-loading {
