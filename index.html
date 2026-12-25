@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1528" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>圣诞老人失踪了 · 小范的圣诞互动贺卡</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1528'/%3E%3Cpolygon points='32,6 35,14 43,14 37,19 39,27 32,22 25,27 27,19 21,14 29,14' fill='%23ffe7a3'/%3E%3Cpolygon points='32,18 16,38 24,38 13,52 51,52 40,38 48,38' fill='%232e7d57'/%3E%3Crect x='28' y='52' width='8' height='7' rx='1.5' fill='%239b6032'/%3E%3Ccircle cx='28' cy='34' r='2.3' fill='%23f4c15d'/%3E%3Ccircle cx='37' cy='41' r='2.3' fill='%23e85d5d'/%3E%3Ccircle cx='24' cy='46' r='2.3' fill='%23ffe7a3'/%3E%3C/svg%3E"
+  />
+  <meta name="description" content="圣诞夜雪橇停在巷口，圣诞老人却不见了……快来雪夜广场找到他，解锁小范为你准备的圣诞祝福！" />
+  <meta property="og:title" content="🎄 圣诞老人失踪了 · 一张可以玩的圣诞贺卡" />
+  <meta property="og:description" content="帮我在雪夜广场找到圣诞老人，解锁小范的专属圣诞祝福 ✨" />
+  <meta property="og:image" content="./assets/opening-scene.jpg" />
+  <link rel="stylesheet" href="./style.css?v=7" />
+</head>
+<body>
+  <!-- Global Ambient Snowfall Canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <!-- Global Celebration Confetti Canvas (for 8/8 all-eggs unlock) -->
+  <canvas id="global-confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ================= SCENE 1: CINEMATIC OPENING ================= -->
+  <main id="scene-opening" class="scene scene--active" aria-label="开场剧情">
+    <div class="opening-bg" role="img" aria-label="雪夜中圣诞老人的空雪橇与暖灯"></div>
+    <div class="opening-vignette"></div>
+
+    <div class="opening-content">
+      <header class="opening-header">
+        <span class="film-badge">CHRISTMAS EVE · 2026</span>
+        <h1 class="film-title">圣诞老人失踪了</h1>
+        <p class="film-subtitle">一张可以玩的电影感圣诞贺卡</p>
+      </header>
+
+      <section class="note-card" aria-label="神秘纸条">
+        <div class="note-ribbon" aria-hidden="true">✦ 留下的神秘纸条 ✦</div>
+        <p class="note-greeting">致今晚点开这封信的朋友：</p>
+        <p class="note-body">
+          雪橇还停在巷口，圣诞老人却偷偷溜进了今晚的圣诞集市！
+          <br />
+          偏偏广场上全是穿红大衣、戴鹿角和套玩偶服的凑热闹路人……快把<strong>真正的圣诞老人</strong>找出来，拆开<strong>小范</strong>给你留的话吧！
+        </p>
+      </section>
+
+      <div class="opening-actions">
+        <button id="btn-start" class="btn-primary" type="button">
+          <span class="btn-glow"></span>
+          <span class="btn-label">进入雪夜广场 · 开始寻找</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+        <p class="sound-hint">🔊 建议开启声音，体验更佳</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= SCENE 2: INTERACTIVE SNOWY SQUARE ================= -->
+  <section id="scene-game" class="scene" aria-label="雪夜广场寻人游戏" hidden>
+    <!-- Floating Top HUD -->
+    <header class="game-hud">
+      <div class="hud-left">
+        <div class="hud-timer" id="hud-timer" aria-live="off">⏱ 00:00</div>
+        <div class="hud-mission" id="hud-mission">找出人群里的圣诞老人</div>
+      </div>
+      <div class="hud-controls">
+        <button id="btn-hint" class="hud-btn" type="button" title="获取提示" aria-label="获取提示">
+          <span aria-hidden="true">💡</span>
+          <span class="hud-btn-text">提示</span>
+        </button>
+        <button id="btn-reset-view" class="hud-btn" type="button" title="重置视角" aria-label="重置视角">
+          <span aria-hidden="true">↺</span>
+        </button>
+        <button id="btn-sound" class="hud-btn" type="button" title="开关声音" aria-label="开关声音">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Interactive Pan & Zoom Viewport -->
+    <div id="map-viewport" class="map-viewport">
+      <div id="map-stage" class="map-stage">
+        <img
+          id="square-image"
+          src="./assets/square-scene.jpg?v=4"
+          alt="热闹的雪夜圣诞集市广场，里面藏着一位圣诞老人和许多可爱角色"
+          draggable="false"
+        />
+        <!-- Dynamic visual overlays positioned in % of the image -->
+        <div id="hint-ring" class="hint-ring" hidden></div>
+        <div id="found-spotlight" class="found-spotlight" hidden></div>
+        <div id="tap-layer" class="tap-layer" aria-hidden="true"></div>
+      </div>
+
+      <!-- Speech Bubble for Easter Eggs & Feedback -->
+      <div id="toast-bubble" class="toast-bubble" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <!-- Subtle Bottom Gesture Hint -->
+    <footer class="game-footer" id="game-footer">
+      <span>👆 点击人物互动 · 🤏 双指放大细找</span>
+      <button class="egg-counter" id="egg-counter" type="button" title="查看彩蛋图鉴">彩蛋 0/8</button>
+    </footer>
+
+    <!-- Compact Easter Egg Progress Popover -->
+    <div id="egg-popover" class="egg-popover" hidden>
+      <div class="egg-popover-header">
+        <span>🎁 集市彩蛋图鉴（集齐解锁隐藏惊喜）</span>
+        <button id="btn-close-eggs" class="close-btn close-btn--sm" type="button" aria-label="关闭">✕</button>
+      </div>
+      <ul id="egg-list" class="egg-list"></ul>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 3: BLESSING CARD MODAL ================= -->
+  <section id="scene-blessing" class="modal-backdrop" aria-label="专属圣诞祝福卡" hidden>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+    <div class="blessing-card">
+      <div class="blessing-ornament" aria-hidden="true">🎄 ✨ 🎅 ✨ 🎄</div>
+      <div class="blessing-stats" id="blessing-stats">找到圣诞老人啦！用时 0 秒</div>
+      <div class="collector-badge" id="collector-badge" hidden>🏆 集市全图鉴达人</div>
+      <h2 class="blessing-title">圣诞快乐！🎄</h2>
+      <div class="blessing-divider" aria-hidden="true"></div>
+      <div class="blessing-text">
+        <p>哇，这么难居然真被你找到了，眼力挺绝啊！</p>
+        <p>祝你圣诞快乐，吃好喝好，天天开心！</p>
+      </div>
+      <div class="secret-note" id="secret-note" hidden>
+        <div class="secret-note-label">✦ 8/8 全收集隐藏彩蛋纸条 ✦</div>
+        <p>居然把 8 个彩蛋全翻出来了，太有耐心了吧！下次见面请你喝奶茶！🧋</p>
+      </div>
+      <div class="blessing-signature">
+        <span>—— 小范</span>
+        <small>2026 · 圣诞夜</small>
+      </div>
+
+      <div class="blessing-actions">
+        <button id="btn-save-card" class="btn-primary btn-primary--compact" type="button">
+          <span class="btn-label">📸 保存祝福卡</span>
+        </button>
+        <div class="blessing-secondary-row">
+          <button id="btn-explore" class="btn-ghost" type="button">继续逛广场</button>
+          <button id="btn-replay" class="btn-ghost" type="button">再玩一次</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3D STARDUST TREE EASTER EGG MODAL ================= -->
+  <section id="modal-stardust" class="stardust-modal" aria-label="3D 星尘圣诞树彩蛋" hidden>
+    <div class="stardust-toolbar">
+      <button id="btn-close-stardust" class="stardust-pill stardust-pill--primary" type="button">
+        <span aria-hidden="true">←</span>
+        <span>返回广场</span>
+      </button>
+      <button id="btn-tree-music" class="stardust-pill" type="button" title="开关圣诞配乐">
+        <span id="tree-music-icon" aria-hidden="true">♫</span>
+        <span id="tree-music-label">圣诞配乐</span>
+      </button>
+      <button id="btn-tree-theme" class="stardust-pill" type="button" title="切换画面风格">
+        <span aria-hidden="true">🎨</span>
+        <span id="tree-theme-label">暖金手绘</span>
+      </button>
+      <button id="btn-tree-firework" class="stardust-pill" type="button" title="放一束烟花">
+        <span aria-hidden="true">🎆</span>
+        <span>放烟花</span>
+      </button>
+    </div>
+    <div id="stardust-loading" class="stardust-loading">✨ 正在点亮宫崎骏雪夜 · 3D 星尘圣诞树…</div>
+    <iframe
+      id="stardust-frame"
+      class="stardust-frame"
+      title="星尘圣诞夜 · 3D 粒子圣诞树"
+      allow="autoplay; fullscreen"
+    ></iframe>
+  </section>
+
+  <!-- ================= SAVE CARD PREVIEW MODAL (WECHAT-FRIENDLY) ================= -->
+  <section id="modal-save" class="modal-backdrop modal-backdrop--top" aria-label="保存祝福卡片" hidden>
+    <div class="save-sheet">
+      <div class="save-sheet-header">
+        <span>长按下方图片即可保存到相册</span>
+        <button id="btn-close-save" class="close-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="save-preview-wrap">
+        <img id="saved-card-img" alt="小范的圣诞祝福卡片" />
+      </div>
+      <div class="save-sheet-actions">
+        <a id="btn-download-card" class="btn-primary btn-primary--compact" download="圣诞快乐-小范.png">
+          <span class="btn-label">下载图片（电脑 / 浏览器）</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script src="./app.js?v=7"></script>
+</body>
+</html>
